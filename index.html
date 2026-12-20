@@ -13,46 +13,46 @@
             background-color: #ffffff;
             margin: 0;
             padding: 0;
-            /* Pozwala na swobodne przewijanie i powiększanie */
-            overflow: auto; 
         }
-        canvas {
+        img {
             display: block;
-            /* Usunięto max-width: 100%, dzięki czemu działa natywny zoom */
+            max-width: 100%;
+            height: auto;
         }
     </style>
 </head>
 <body>
 
-    <canvas id="mapaCanvas"></canvas>
+    <img id="wynikowaMapa" alt="Mapa">
 
     <script>
-        const canvas = document.getElementById('mapaCanvas');
-        const ctx = canvas.getContext('2d');
         const img = new Image();
 
         img.onload = function() {
-            // Mnożnik jakości (3 = bardzo wyraźna mapa nawet przy dużym przybliżeniu)
-            const jakosc = 3; 
-            
-            const width = img.naturalWidth || 1000;
-            const height = img.naturalHeight || 1000;
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
 
-            // Ustawienie wysokiej rozdzielczości wewnętrznej
-            canvas.width = width * jakosc;
-            canvas.height = height * jakosc;
+            // Bezpieczny limit maksymalnego boku (4000 px nie zawiesi telefonu)
+            const maxRozmiar = 4000;
+            let width = img.naturalWidth || 1000;
+            let height = img.naturalHeight || 1000;
 
-            // Ustawienie rozmiaru wyświetlania na stronie
-            canvas.style.width = width + 'px';
-            canvas.style.height = height + 'px';
+            if (width > maxRozmiar || height > maxRozmiar) {
+                const skala = Math.min(maxRozmiar / width, maxRozmiar / height);
+                width = Math.round(width * skala);
+                height = Math.round(height * skala);
+            }
 
-            // Białe tło pod mapą (ochrona przed trybem ciemnym Samsunga)
+            canvas.width = width;
+            canvas.height = height;
+
+            // Białe tło przeciw trybowi ciemnemu Samsunga
             ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // Rysowanie mapy w wysokiej ostrości
-            ctx.scale(jakosc, jakosc);
+            ctx.fillRect(0, 0, width, height);
             ctx.drawImage(img, 0, 0, width, height);
+
+            // Zamiana na lekki obrazek JPG (Samsung Internet traktuje to jak zdjęcie i nie psuje kolorów)
+            document.getElementById('wynikowaMapa').src = canvas.toDataURL('image/jpeg', 0.92);
         };
 
         img.src = 'mapa.svg';
