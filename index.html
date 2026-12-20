@@ -2,18 +2,59 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="only light">
     <title>Mapa</title>
     <style>
         :root {
             color-scheme: only light;
         }
+        html, body {
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+        canvas {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
     </style>
 </head>
 <body>
-    <img src="mapa.svg">
+
+    <canvas id="mapaCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('mapaCanvas');
+        const ctx = canvas.getContext('2d');
+        const img = new Image();
+
+        img.onload = function() {
+            // Skala urządzenia zapewnia ostrość na ekranach smartfonów
+            const dpr = window.devicePixelRatio || 1;
+            
+            // Ustawienie wymiarów (domyślnie pobiera z SVG, w razie ich braku ustawia 1000x1000)
+            const width = img.naturalWidth || 1000;
+            const height = img.naturalHeight || 1000;
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+
+            // Wypełnienie białym tłem (kluczowe dla algorytmu Samsung Internet)
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Rysowanie mapy na płótnie
+            ctx.scale(dpr, dpr);
+            ctx.drawImage(img, 0, 0, width, height);
+        };
+
+        // Ścieżka do Twojego pliku
+        img.src = 'mapa.svg';
+    </script>
+
 </body>
 </html>
-
-
-
